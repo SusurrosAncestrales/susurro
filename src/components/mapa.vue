@@ -1,136 +1,133 @@
 <template>
-  <div class="mapa-container">
-    <!-- Botón Volver -->
-    <button class="boton-volver" @click="volver">
-      ← VOLVER
-    </button>
+  <div class="viewport-adaptativo">
+    <!-- Contenedor que escala todo el juego proporcionalmente -->
+    <div 
+      class="contenedor-juego-completo"
+      :style="{
+        transform: `scale(${escalaActual})`,
+        width: `${anchoOriginal}px`,
+        height: `${altoOriginal}px`
+      }"
+    >
+      <!-- Mapa del juego (1500x800) -->
+      <div class="mapa-container">
+        <!-- Botón Volver -->
+        <button class="boton-volver" @click="volver">
+          ← VOLVER
+        </button>
 
-    <!-- Fondo del mapa -->
-    <div class="mapa-background">
-      <!-- Pasto como fondo base -->
-      <img 
-        :src="require('@/assets/mapa/fondo_pasto.png')" 
-        class="fondo-pasto"
-        alt="Pasto"
-      />
+        <!-- Fondo del mapa -->
+        <div class="mapa-background">
+          <!-- Pasto como fondo base -->
+          <img 
+            :src="require('@/assets/mapa/fondo_pasto.png')" 
+            class="fondo-pasto"
+            alt="Pasto"
+          />
 
-      <!-- Nubes animadas en los bordes -->
-      <div class="nubes-container">
-        <img
-          v-for="(nube, index) in nubes"
-          :key="index"
-          :src="nube.src"
-          class="nube"
-          :style="{
-            top: nube.top + 'px',
-            left: nube.left + 'px',
-            animationDuration: nube.duration + 's',
-            animationDelay: nube.delay + 's'
-          }"
-          alt="Nube"
-        />
+          <!-- Nubes animadas en los bordes -->
+          <div class="nubes-container">
+            <img
+              v-for="(nube, index) in nubes"
+              :key="index"
+              :src="nube.src"
+              class="nube"
+              :style="{
+                top: nube.top + 'px',
+                left: nube.left + 'px',
+                animationDuration: nube.duration + 's',
+                animationDelay: nube.delay + 's'
+              }"
+              alt="Nube"
+            />
+          </div>
+
+          <!-- Elementos del mapa (solo iglesia y pasto) -->
+          <div class="elementos-mapa">
+            <!-- IGLESIA SUPER GRANDE - AHORA CLICKEABLE -->
+            <div 
+              class="iglesia-container elemento-colision"
+              :style="{
+                left: configIglesia.x + 'px', 
+                top: configIglesia.y + 'px',
+                width: configIglesia.ancho + 'px',
+                height: configIglesia.alto + 'px'
+              }"
+              @click="entrarIglesia()"
+              @mouseenter="hoverIglesia = true"
+              @mouseleave="hoverIglesia = false"
+            >
+              <img 
+                :src="require('@/assets/mapa/iglesia.png')" 
+                class="iglesia"
+                :class="{ 'hover-effect': hoverIglesia }"
+                alt="Iglesia"
+              />
+              <!-- Indicador visual de clic -->
+              <div v-if="hoverIglesia" class="indicador-clic">
+                <span>✨ HAZ CLIC PARA ENTRAR</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Personaje -->
+          <div 
+            class="personaje"
+            :style="{
+              left: personajePos.x + 'px',
+              top: personajePos.y + 'px',
+              transform: `scaleX(${personajeDireccion})`
+            }"
+          >
+            <div class="cuerpo"></div>
+            <div class="ojos"></div>
+          </div>
+
+          <!-- Letrero de espacio cuando está cerca de la iglesia -->
+          <div 
+            v-if="mostrarLetrero" 
+            class="letrero-espacio"
+            :style="{ 
+              left: (configIglesia.x + configIglesia.ancho / 2 - 40) + 'px', 
+              top: (configIglesia.y - 50) + 'px' 
+            }"
+          >
+            <div class="letrero-texto">ESPACIO</div>
+            <div class="instruccion">Presiona ENTER</div>
+            <div class="instruccion-o">o haz CLIC en la iglesia</div>
+          </div>
+        </div>
       </div>
-
-      <!-- Elementos decorativos del mapa -->
-      <div class="elementos-mapa">
-        <!-- IGLESIA SUPER GRANDE -->
-        <img 
-          :src="require('@/assets/mapa/iglesia.png')" 
-          class="iglesia elemento-colision"
-          :style="{
-            left: configIglesia.x + 'px', 
-            top: configIglesia.y + 'px',
-            width: configIglesia.ancho + 'px',
-            height: configIglesia.alto + 'px'
-          }"
-          alt="Iglesia"
-        />
-
-        <!-- Árboles y plantas -->
-        <img 
-          :src="require('@/assets/mapa/arbol 1.png')" 
-          class="arbol1 elemento-colision"
-          :style="{ left: '100px', top: '150px' }"
-          alt="Árbol 1"
-        />
-        <img 
-          :src="require('@/assets/mapa/pino.png')" 
-          class="pino elemento-colision"
-          :style="{ left: '1200px', top: '200px' }"
-          alt="Pino"
-        />
-        <img 
-          :src="require('@/assets/mapa/manzano.png')" 
-          class="manzano elemento-colision"
-          :style="{ left: '300px', top: '500px' }"
-          alt="Manzano"
-        />
-
-        <!-- MANZANO 1 ELIMINADO -->
-
-        <!-- Flores -->
-        <img 
-          :src="require('@/assets/mapa/margaritas.png')" 
-          class="margaritas elemento-colision"
-          :style="{ left: '200px', top: '300px' }"
-          alt="Margaritas"
-        />
-        <img 
-          :src="require('@/assets/mapa/margaritas 2.png')" 
-          class="margaritas2 elemento-colision"
-          :style="{ left: '1100px', top: '350px' }"
-          alt="Margaritas 2"
-        />
-        <img 
-          :src="require('@/assets/mapa/tulipanes.png')" 
-          class="tulipanes elemento-colision"
-          :style="{ left: '400px', top: '200px' }"
-          alt="Tulipanes"
-        />
-        <img 
-          :src="require('@/assets/mapa/tulipanes1.png')" 
-          class="tulipanes1 elemento-colision"
-          :style="{ left: '800px', top: '250px' }"
-          alt="Tulipanes 1"
-        />
-      </div>
-
-      <!-- Personaje -->
-      <div 
-        class="personaje"
-        :style="{
-          left: personajePos.x + 'px',
-          top: personajePos.y + 'px',
-          transform: `scaleX(${personajeDireccion})`
-        }"
-      >
-        <div class="cuerpo"></div>
-        <div class="ojos"></div>
-      </div>
-
-      <!-- Letrero de espacio cuando está cerca de la iglesia -->
-      <div 
-        v-if="mostrarLetrero" 
-        class="letrero-espacio"
-        :style="{ 
-          left: (configIglesia.x + configIglesia.ancho / 2 - 40) + 'px', 
-          top: (configIglesia.y - 50) + 'px' 
-        }"
-      >
-        <div class="letrero-texto">ESPACIO</div>
-        <div class="instruccion">Presiona ENTER</div>
-      </div>
+    </div>
+    
+    <!-- Indicador de escala (opcional) -->
+    <div class="indicador-escala" v-if="mostrarIndicador">
+      Escala: {{ Math.round(escalaActual * 100) }}%
     </div>
   </div>
 </template>
 
 <script>
 export default {
-  name: 'MapaJuego',
+  name: 'MapaJuegoEscalado',
+  props: {
+    mostrarIndicador: {
+      type: Boolean,
+      default: true
+    }
+  },
   data() {
     return {
+      // Dimensiones ORIGINALES del mapa (NO CAMBIAN)
+      anchoOriginal: 1500,
+      altoOriginal: 800,
+      
+      // Escala calculada dinámicamente
+      escalaActual: 1,
+      
+      // Variables del juego
       personajePos: { x: 100, y: 100 },
-      personajeDireccion: 1, // 1 para derecha, -1 para izquierda
+      personajeDireccion: 1,
       velocidad: 5,
       mostrarLetrero: false,
       teclas: {
@@ -141,6 +138,7 @@ export default {
       },
       nubes: [],
       elementosColision: [],
+      hoverIglesia: false,
       
       // CONFIGURACIÓN IGLESIA SUPER GRANDE
       configIglesia: {
@@ -148,7 +146,10 @@ export default {
         y: 150,     // Posición Y (más arriba)
         ancho: 600, // ANCHO SUPER GRANDE
         alto: 500   // ALTO SUPER GRANDE
-      }
+      },
+      
+      // Para recalcular en resize
+      resizeObserver: null
     }
   },
   mounted() {
@@ -156,13 +157,60 @@ export default {
     this.inicializarElementosColision()
     this.inicializarControles()
     this.iniciarGameLoop()
+    
+    // Calcular escala inicial
+    this.calcularEscala()
+    
+    // Escuchar cambios de tamaño
+    window.addEventListener('resize', this.calcularEscala)
+    
+    // También observar cambios en el contenedor padre
+    this.observarCambiosTamaño()
   },
   beforeUnmount() {
     document.removeEventListener('keydown', this.manejarTeclaDown)
     document.removeEventListener('keyup', this.manejarTeclaUp)
     document.removeEventListener('keypress', this.manejarEnter)
+    window.removeEventListener('resize', this.calcularEscala)
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect()
+    }
   },
   methods: {
+    // ========== SISTEMA DE ESCALADO ==========
+    calcularEscala() {
+      const contenedor = document.querySelector('.viewport-adaptativo')
+      if (!contenedor) return
+      
+      const anchoDisponible = contenedor.clientWidth
+      const altoDisponible = contenedor.clientHeight
+      
+      // Calcular escala basada en el espacio disponible
+      const escalaAncho = anchoDisponible / this.anchoOriginal
+      const escalaAlto = altoDisponible / this.altoOriginal
+      
+      // Usar la escala MÁS PEQUEÑA para que TODO quepa
+      this.escalaActual = Math.min(escalaAncho, escalaAlto)
+      
+      // Limitar escala mínima (opcional, para evitar que sea muy pequeño)
+      if (this.escalaActual < 0.2) {
+        this.escalaActual = 0.2
+      }
+    },
+    
+    observarCambiosTamaño() {
+      // Usar MutationObserver para detectar cambios en dimensiones
+      this.resizeObserver = new ResizeObserver(() => {
+        this.calcularEscala()
+      })
+      
+      const contenedor = document.querySelector('.viewport-adaptativo')
+      if (contenedor) {
+        this.resizeObserver.observe(contenedor)
+      }
+    },
+    
+    // ========== MÉTODOS ORIGINALES DEL JUEGO ==========
     volver() {
       this.$emit('cambiar-pantalla', 'inicio')
     },
@@ -174,12 +222,12 @@ export default {
         require('@/assets/mapa/nube3.png')
       ]
       
-      // Crear muchas nubes alrededor de los bordes
-      for (let i = 0; i < 30; i++) {
+      // Crear nubes alrededor de los bordes
+      for (let i = 0; i < 20; i++) {
         this.nubes.push({
           src: tiposNubes[Math.floor(Math.random() * tiposNubes.length)],
-          top: Math.random() * 100, // Solo en la parte superior
-          left: Math.random() * 1400,
+          top: Math.random() * 100,
+          left: Math.random() * this.anchoOriginal,
           duration: 20 + Math.random() * 30,
           delay: Math.random() * 10
         })
@@ -187,30 +235,14 @@ export default {
     },
     
     inicializarElementosColision() {
-      // Definir áreas de colisión para cada elemento
+      // Solo la iglesia tiene colisión ahora
       this.elementosColision = [
-        // Iglesia - COLISIÓN SOLO EN LA PARTE SUPERIOR (permite pasar por abajo)
         { 
           x: this.configIglesia.x, 
           y: this.configIglesia.y, 
           width: this.configIglesia.ancho, 
-          height: this.configIglesia.alto - 150 // Reduce la altura de colisión (permite pasar por abajo)
-        },
-        // Árbol 1
-        { x: 100, y: 150, width: 120, height: 150 },
-        // Pino
-        { x: 1200, y: 200, width: 100, height: 180 },
-        // Manzano
-        { x: 300, y: 500, width: 80, height: 100 },
-        // MANZANO 1 ELIMINADO DE LAS COLISIONES
-        // Margaritas
-        { x: 200, y: 300, width: 60, height: 40 },
-        // Margaritas 2
-        { x: 1100, y: 350, width: 60, height: 40 },
-        // Tulipanes
-        { x: 400, y: 200, width: 50, height: 30 },
-        // Tulipanes 1
-        { x: 800, y: 250, width: 50, height: 30 },
+          height: this.configIglesia.alto - 150
+        }
       ]
     },
     
@@ -241,6 +273,7 @@ export default {
     },
     
     entrarIglesia() {
+      console.log('Entrando a la iglesia...')
       this.$emit('cambiar-pantalla', 'historia_santo_cristo')
     },
     
@@ -268,8 +301,8 @@ export default {
       }
       
       // Limitar movimiento dentro del mapa
-      nuevaPos.x = Math.max(0, Math.min(1400, nuevaPos.x))
-      nuevaPos.y = Math.max(0, Math.min(700, nuevaPos.y))
+      nuevaPos.x = Math.max(0, Math.min(this.anchoOriginal - 30, nuevaPos.x))
+      nuevaPos.y = Math.max(0, Math.min(this.altoOriginal - 30, nuevaPos.y))
       
       // Verificar colisiones
       if (!this.hayColision(nuevaPos)) {
@@ -307,19 +340,50 @@ export default {
         Math.pow(this.personajePos.y - centroIglesiaY, 2)
       )
       
-      this.mostrarLetrero = distancia < 150 // Aumenté la distancia para la iglesia grande
+      this.mostrarLetrero = distancia < 150
     }
   }
 }
 </script>
 
 <style scoped>
-.mapa-container {
-  position: relative;
+/* ========== CONTENEDOR PRINCIPAL ========== */
+.viewport-adaptativo {
   width: 100%;
   height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #0a0a0a;
+  overflow: hidden;
+  position: relative;
+  margin: 0;
+  padding: 0;
+}
+
+/* ========== CONTENEDOR DEL JUEGO COMPLETO ========== */
+.contenedor-juego-completo {
+  position: relative;
+  transform-origin: center center;
+  will-change: transform;
+  box-shadow: 
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 20px 60px rgba(0, 0, 0, 0.8);
+  border-radius: 4px;
+  overflow: visible !important;
+}
+
+/* ========== MAPA CONTAINER ========== */
+.mapa-container {
+  position: relative;
+  width: 1500px;
+  height: 800px;
   overflow: hidden;
   background: linear-gradient(to bottom, #87CEEB, #E0F7FA);
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
 }
 
 .boton-volver {
@@ -389,33 +453,59 @@ export default {
   height: 100%;
 }
 
+/* ========== IGLESIA CLICKEABLE ========== */
+.iglesia-container {
+  position: absolute;
+  z-index: 2;
+  cursor: pointer;
+}
+
 .iglesia {
-  position: absolute;
-  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: all 0.3s ease;
 }
 
-.arbol1, .pino {
-  position: absolute;
-  width: 120px;
-  height: auto;
-  z-index: 2;
+.iglesia.hover-effect {
+  filter: brightness(1.1) drop-shadow(0 0 15px rgba(255, 215, 0, 0.5));
+  transform: scale(1.02);
 }
 
-.manzano {
+/* Indicador de clic cuando el mouse está sobre la iglesia */
+.indicador-clic {
   position: absolute;
-  width: 80px;
-  height: auto;
-  z-index: 2;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.85);
+  color: gold;
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+  z-index: 5;
+  border: 2px solid gold;
+  animation: brillar 1.5s infinite;
 }
 
-.margaritas, .margaritas2, .tulipanes, .tulipanes1 {
-  position: absolute;
-  width: 60px;
-  height: auto;
-  z-index: 1;
+.indicador-clic span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
-/* Personaje */
+@keyframes brillar {
+  0%, 100% { 
+    box-shadow: 0 0 5px gold;
+  }
+  50% { 
+    box-shadow: 0 0 15px gold, 0 0 20px rgba(255, 215, 0, 0.3);
+  }
+}
+
+/* ========== PERSONAJE ========== */
 .personaje {
   position: absolute;
   width: 30px;
@@ -452,29 +542,39 @@ export default {
   display: block;
 }
 
-/* Letrero */
+/* ========== LETRERO DE ENTRADA ========== */
 .letrero-espacio {
   position: absolute;
-  background: rgba(0, 0, 0, 0.8);
+  background: rgba(0, 0, 0, 0.9);
   color: white;
-  padding: 10px 15px;
-  border-radius: 10px;
+  padding: 12px 18px;
+  border-radius: 12px;
   font-family: 'Arial', sans-serif;
   z-index: 10;
   text-align: center;
   border: 2px solid gold;
   animation: pulsar 1.5s infinite;
+  min-width: 140px;
 }
 
 .letrero-texto {
   font-weight: bold;
   font-size: 14px;
-  margin-bottom: 2px;
+  margin-bottom: 4px;
+  color: gold;
 }
 
 .instruccion {
+  font-size: 11px;
+  opacity: 0.9;
+  margin-bottom: 2px;
+}
+
+.instruccion-o {
   font-size: 10px;
-  opacity: 0.8;
+  opacity: 0.7;
+  font-style: italic;
+  color: #aaa;
 }
 
 @keyframes pulsar {
@@ -482,8 +582,88 @@ export default {
   50% { transform: scale(1.05); }
 }
 
-/* Responsive */
-@media (max-width: 768px) {
+/* ========== INDICADOR DE ESCALA ========== */
+.indicador-escala {
+  position: absolute;
+  bottom: 15px;
+  right: 15px;
+  background: rgba(0, 0, 0, 0.7);
+  color: #aaa;
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 11px;
+  font-family: monospace;
+  z-index: 999;
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ========== ANIMACIÓN DE ENTRADA ========== */
+@keyframes aparecerSuave {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.contenedor-juego-completo {
+  animation: aparecerSuave 0.4s ease-out;
+}
+
+/* ========== GARANTIZAR QUE NUNCA HAYA SCROLL ========== */
+.viewport-adaptativo,
+.contenedor-juego-completo,
+.mapa-container {
+  overflow: visible !important;
+}
+
+/* ========== MEDIA QUERIES ========== */
+@media (max-width: 1600px) {
+  .boton-volver {
+    font-size: 14px;
+    padding: 8px 16px;
+  }
+  
+  .letrero-espacio {
+    font-size: 90%;
+    min-width: 120px;
+  }
+  
+  .indicador-clic {
+    font-size: 11px;
+    top: -35px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .boton-volver {
+    font-size: 13px;
+    padding: 7px 14px;
+  }
+  
+  .letrero-espacio {
+    font-size: 85%;
+    padding: 8px 12px;
+    min-width: 110px;
+  }
+  
+  .indicador-clic {
+    font-size: 10px;
+    top: -30px;
+    padding: 6px 10px;
+  }
+}
+
+@media (max-width: 800px) {
+  .boton-volver {
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+  
   .personaje {
     width: 25px;
     height: 25px;
@@ -493,5 +673,24 @@ export default {
     width: 25px;
     height: 25px;
   }
+  
+  .letrero-espacio {
+    font-size: 80%;
+    padding: 6px 10px;
+    min-width: 100px;
+  }
+  
+  .indicador-clic {
+    font-size: 9px;
+    top: -25px;
+    padding: 4px 8px;
+  }
+}
+
+/* Asegurar que todo sea clickeable incluso cuando está escalado */
+.boton-volver,
+.iglesia-container,
+.letrero-espacio {
+  transform-origin: top left;
 }
 </style>

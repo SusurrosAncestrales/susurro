@@ -64,9 +64,25 @@
         </div>
       </section>
 
-      <!-- Sección 3: Final - SOLO MENSAJE EN NEGRO -->
-      <section class="seccion final negro-completo" id="final" :class="{ desbloqueado: puzzleCompleto }">
-        <div class="contenido-final-simple">
+      <!-- Sección 3: Final - CON IMAGEN Y BOTONES -->
+      <section class="seccion final" id="final" :class="{ desbloqueado: puzzleCompleto }">
+        <div class="contenido-final">
+          
+          <!-- Imagen Kroki -->
+          <div class="contenedor-imagen-kroki">
+            <img 
+              :src="krokiSrc" 
+              class="imagen-kroki"
+              alt="Kroki del Santo Cristo"
+              @load="imagenCargada.kroki = true"
+              @error="imagenCargada.kroki = false"
+            />
+            <div class="placeholder-kroki" v-if="!imagenCargada.kroki">
+              <p>🗺️ Mapa Kroki</p>
+              <p>Ruta del Santo Cristo</p>
+            </div>
+          </div>
+
           <!-- Mensaje del puzzle -->
           <div class="mensaje-recompensa">
             <h2>🎮 PUZZLE DEL CANDELABRO 🎮</h2>
@@ -84,9 +100,16 @@
             </div>
           </div>
           
-          <button class="boton-volver-mapa" @click="volverAlMapa">
-            🗺️ Volver al Mapa Principal
-          </button>
+          <!-- Contenedor de botones -->
+          <div class="contenedor-botones">
+            <button class="boton-ruta" @click="irARuta">
+              🗺️ Conocer la Ruta
+            </button>
+            
+            <button class="boton-volver-mapa" @click="volverAlMapa">
+              🗺️ Volver al Mapa Principal
+            </button>
+          </div>
         </div>
       </section>
 
@@ -130,12 +153,12 @@ export default {
       progresoAudio: 0,
       imagenCargada: {
         portada: false,
-        final: false
+        kroki: false
       },
       puzzleCompleto: false,
       seccionActual: 'portada',
       portadaSrc: '',
-      finalSrc: ''
+      krokiSrc: ''
     }
   },
   mounted() {
@@ -151,7 +174,7 @@ export default {
   },
   methods: {
     cargarImagenes() {
-      // Solo cargar portada, el final es solo mensaje
+      // Cargar portada
       try {
         this.portadaSrc = require('@/assets/historias/santo_cristo/portada.png')
         this.imagenCargada.portada = true
@@ -159,6 +182,16 @@ export default {
         console.log('No se pudo cargar portada.png')
         this.portadaSrc = ''
         this.imagenCargada.portada = false
+      }
+
+      // Cargar imagen kroki
+      try {
+        this.krokiSrc = require('@/assets/historias/santo_cristo/kroki.png')
+        this.imagenCargada.kroki = true
+      } catch (e) {
+        console.log('No se pudo cargar kroki.png')
+        this.krokiSrc = ''
+        this.imagenCargada.kroki = false
       }
     },
 
@@ -168,6 +201,11 @@ export default {
 
     volverAHistoria() {
       this.scrollToSeccion('portada')
+    },
+
+    irARuta() {
+      // Abrir en nueva pestaña
+      window.open('https://amonokpy.github.io/', '_blank')
     },
 
     configurarScroll() {
@@ -338,6 +376,7 @@ export default {
   justify-content: center;
   align-items: center;
   position: relative;
+  padding: 20px;
 }
 
 /* Portada */
@@ -489,30 +528,67 @@ export default {
   box-shadow: 0 8px 20px rgba(0,0,0,0.3);
 }
 
-/* Final - SOLO NEGRO CON MENSAJE */
-.final.negro-completo {
-  background: #000000;
-  opacity: 0.3;
+/* Final - CON IMAGEN Y BOTONES */
+.final {
+  background: linear-gradient(135deg, #0c2461 0%, #1e3799 30%, #4a69bd 100%);
+  opacity: 0.7;
   transition: opacity 0.5s ease;
 }
 
-.final.negro-completo.desbloqueado {
+.final.desbloqueado {
   opacity: 1;
 }
 
-.contenido-final-simple {
+.contenido-final {
   text-align: center;
-  max-width: 600px;
-  padding: 40px;
+  max-width: 800px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+/* Contenedor de imagen Kroki */
+.contenedor-imagen-kroki {
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  border: 2px solid rgba(255,255,255,0.1);
+}
+
+.imagen-kroki {
+  max-width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+}
+
+.placeholder-kroki {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  width: 100%;
+  height: 300px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-radius: 10px;
+  border: 3px dashed rgba(255,255,255,0.3);
+}
+
+.placeholder-kroki p {
+  font-size: 22px;
+  margin: 10px 0;
+  text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
 }
 
 /* Mensaje de recompensa */
 .mensaje-recompensa {
   background: rgba(30, 30, 30, 0.9);
-  padding: 40px 30px;
+  padding: 30px 25px;
   border-radius: 20px;
   border: 2px solid rgba(255,255,255,0.1);
-  margin-bottom: 40px;
   backdrop-filter: blur(15px);
 }
 
@@ -562,6 +638,38 @@ export default {
   font-style: italic;
   margin-top: 20px;
   text-shadow: 0 0 10px rgba(255,234,167,0.5);
+}
+
+/* Contenedor de botones */
+.contenedor-botones {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-width: 500px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.boton-ruta {
+  background: linear-gradient(45deg, #00b894, #00cec9);
+  color: white;
+  border: none;
+  border-radius: 25px;
+  padding: 15px 30px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.boton-ruta:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.4);
 }
 
 .boton-volver-mapa {
@@ -615,5 +723,48 @@ export default {
 .punto:not(.desbloqueado):not(.activo) {
   cursor: not-allowed;
   opacity: 0.5;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .imagen-portada {
+    max-width: 90%;
+    max-height: 300px;
+  }
+  
+  .placeholder-imagen {
+    width: 90%;
+    height: 300px;
+  }
+  
+  .barra-progreso {
+    width: 90%;
+  }
+  
+  .contenido-final {
+    max-width: 90%;
+  }
+  
+  .imagen-kroki {
+    max-height: 250px;
+  }
+  
+  .placeholder-kroki {
+    height: 250px;
+  }
+  
+  .mensaje-recompensa h2 {
+    font-size: 22px;
+  }
+  
+  .contenedor-botones {
+    max-width: 90%;
+  }
+  
+  .boton-ruta,
+  .boton-volver-mapa {
+    padding: 12px 20px;
+    font-size: 16px;
+  }
 }
 </style>
